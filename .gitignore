@@ -1,0 +1,17 @@
+/.phpunit.cache
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+/auth.json
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+node_modules
+vendor
+public
+.env
+.htaccess

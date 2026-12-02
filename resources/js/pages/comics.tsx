@@ -1,0 +1,324 @@
+import Footer from '@/components/Footer';
+import { Button } from '@/components/ui/button';
+
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { Bookmark, CircleArrowUp, Heart, ListFilter } from 'lucide-react';
+import { useRef, useState } from 'react';
+
+import { ResourceFilterSearch } from '@/components/search/ResourceFilterSearch';
+import { BookCardSkeleton } from '@/components/skeletons/BookSkeleton';
+import { useBookmarks } from '@/hooks/useBookmark';
+import { useContentByAlias, useResource } from '@/hooks/useContent';
+import { useLikes } from '@/hooks/useLikes';
+import { useResourceFilters } from '@/hooks/useResourecFilters';
+import AppLayout from '@/layout/AppLayout';
+import { getTextFromHtml } from '@/lib/getTextFromHtml';
+import { useAuthStore } from '@/store/authStore';
+import { toast } from 'sonner';
+import BannerStyleTwo from '@/components/InsideBanner/BannerStyleTwo';
+import Button2 from '@/components/Button';
+import { highlightText } from '@/components/HighlightText';
+
+interface ResourceItem {
+    id: number;
+    title: string;
+    img: string;
+    alias: string;
+    tags: string;
+}
+
+interface BookCardProps {
+    id: string;
+    title: string;
+    img: string;
+    alias: string;
+    type: string;
+    className?: string;
+    tags?: string;
+    userId?: number;
+    bookmarkedSet: Set<string>;
+}
+
+type ListingPageProps = {
+    type: string;
+};
+
+export default function Comics() {
+    const [openItem, setOpenItem] = useState<string | undefined>(undefined);
+    const { user } = useAuthStore();
+    const sectionRef = useRef<HTMLDivElement>(null);
+
+    const { type } = usePage<ListingPageProps>().props;
+
+    const { data } = useContentByAlias(type);
+
+    const content = data?.ContentData;
+
+    const { data: listData, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, status } = useResource(content?.id as string);
+
+    // const listDataContent = listData?.ContentData;
+    const listDataContent = listData?.pages ? listData.pages.flatMap((page) => page.ContentData || []) : [];
+
+    const { filters, setFilters, filteredData } = useResourceFilters(listDataContent);
+
+    const { bookmarkedSet } = useBookmarks(user?.id);
+
+    const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>) => {
+        e.preventDefault(); // 👈 prevent default anchor navigation
+        sectionRef.current?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+        });
+    };
+
+    return (
+        <>
+            <Head title="Comics | One Planet Academy | WWF-India | A digital learning destination for environment and sustainability" />
+
+            <div className='w-full pt-14 border-b pb-8 bg-[#F7F8FA] relative overflow-hidden'>
+        <div className="absolute h-full w-max top-0 left-0">
+          <img className="h-full" src="/images/course-banner-bg-2.png" alt="" />
+        </div>
+        <div className='max-w-7xl mx-auto px-4'>
+          <div className="flex flex-wrap items-center">
+            <div className="w-full md:w-6/12 md:px-3 flex flex-col text-center md:text-start items-center md:items-start">
+              <p className="mb-2 inline-flex items-center rounded-sm bg-[var(--wwf-secondry)] px-2 py-0.5 text-sm font-semibold tracking-[3px] text-white sm:text-[15px]">
+                Resource <CircleArrowUp strokeWidth={2} className="ms-1 size-4.5 rotate-45" />
+              </p>
+              <h1 className='font-wwf text-3xl md:max-w-[28ch] md:text-[54px] leading-14 mb-4'>
+                {highlightText(content?.sub_title, content?.title)}
+              </h1>
+
+              <p className='sm:text-lg md:text-xl mb-4 md:mb-8 md:pr-12'>{content?.introtext}</p>
+              {/* <Button2 onClick={handleScroll} variant='secondary' className='md:pt-[0.6rem] md:pb-[0.6rem] md:px-6'>Browse Comics</Button2> */}
+            </div>
+            <div className='hidden md:block md:w-6/12 px-3 py-2'>
+              <div className="banner">
+                <div className="slider" style={{ "--quantity": 16 } as React.CSSProperties}>
+                  <div className="item" style={{ "--position": 1 } as React.CSSProperties}><img src="/images/comic-1.jpg" alt="" /></div>
+                  <div className="item" style={{ "--position": 2 } as React.CSSProperties}><img src="/images/comic-2.jpg" alt="" /></div>
+                  <div className="item" style={{ "--position": 3 } as React.CSSProperties}><img src="/images/comic-3.jpg" alt="" /></div>
+                  <div className="item" style={{ "--position": 4 } as React.CSSProperties}><img src="/images/comic-4.jpg" alt="" /></div>
+                  <div className="item" style={{ "--position": 5 } as React.CSSProperties}><img src="/images/comic-5.jpg" alt="" /></div>
+                  <div className="item" style={{ "--position": 6 } as React.CSSProperties}><img src="/images/comic-6.jpg" alt="" /></div>
+                  <div className="item" style={{ "--position": 7 } as React.CSSProperties}><img src="/images/comic-7.jpg" alt="" /></div>
+                  <div className="item" style={{ "--position": 8 } as React.CSSProperties}><img src="/images/comic-8.jpg" alt="" /></div>
+                  <div className="item" style={{ "--position": 9 } as React.CSSProperties}><img src="/images/comic-1.jpg" alt="" /></div>
+                  <div className="item" style={{ "--position": 10 } as React.CSSProperties}><img src="/images/comic-2.jpg" alt="" /></div>
+                  <div className="item" style={{ "--position": 11 } as React.CSSProperties}><img src="/images/comic-3.jpg" alt="" /></div>
+                  <div className="item" style={{ "--position": 12 } as React.CSSProperties}><img src="/images/comic-4.jpg" alt="" /></div>
+                  <div className="item" style={{ "--position": 13 } as React.CSSProperties}><img src="/images/comic-5.jpg" alt="" /></div>
+                  <div className="item" style={{ "--position": 14 } as React.CSSProperties}><img src="/images/comic-6.jpg" alt="" /></div>
+                  <div className="item" style={{ "--position": 15 } as React.CSSProperties}><img src="/images/comic-7.jpg" alt="" /></div>
+                  <div className="item" style={{ "--position": 16 } as React.CSSProperties}><img src="/images/comic-8.jpg" alt="" /></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+            {/* <BannerStyleTwo
+                title={content?.title}
+                tag="Our Resources"
+                subTitle={content?.sub_title}
+                introtext={content?.introtext}
+                handleScroll={handleScroll}
+                bannerImage="/images/Resources-04.webp"
+                buttonText="Browse Comics"
+            /> */}
+
+            <section className="w-full scroll-mt-28 overflow-hidden pt-8 pb-16 md:pb-28" ref={sectionRef} id="target">
+                <div className="mx-auto max-w-7xl px-4">
+                    <div className="flex w-full flex-col items-center justify-between gap-8 text-center sm:flex-row sm:gap-12 sm:text-start">
+                        <div className="flex">
+                            <p className="md:text-lg">{getTextFromHtml(content?.article_description)}</p>
+                        </div>
+                        <div
+                            className="custom-border-primary group flex shrink-0 cursor-pointer items-center gap-3 rounded-full border border-[var(--wwf-primary)] p-1 select-none"
+                            onClick={() => setOpenItem(openItem === 'item-1' ? undefined : 'item-1')}
+                        >
+                            <Button variant="grn" className="size-10 rounded-full p-3 pb-0 group-hover:bg-[var(--wwf-primary)]/80 md:size-12 md:p-4">
+                                <ListFilter />
+                            </Button>
+                            <span className="pr-3 font-medium text-gray-800">Refine by Filter</span>
+                        </div>
+                    </div>
+                    <ResourceFilterSearch filters={filters} setFilters={setFilters} openItem={openItem} setOpenItem={setOpenItem} />
+                    <section aria-label="Book grid" className="pt-4">
+                        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4">
+                            {isLoading ? (
+                                Array.from({ length: 8 }).map((_, i) => <BookCardSkeleton key={i} />)
+                            ) : filteredData.length > 0 ? (
+                                filteredData.map((book: ResourceItem) => (
+                                    <BookCard
+                                        key={book.id}
+                                        id={String(book.id)}
+                                        title={book.title}
+                                        img={book.img}
+                                        alias={book.alias}
+                                        type={type}
+                                        tags={book.tags}
+                                        userId={user?.id}
+                                        bookmarkedSet={bookmarkedSet}
+                                    />
+                                ))
+                            ) : (
+                                <p className="col-span-full py-20 text-center text-gray-500">No resources found matching your criteria.</p>
+                            )}
+                        </div>
+
+                        {/* Load More Button */}
+                        {hasNextPage && !isLoading && (
+                            <div className="mt-14 flex justify-center sm:mt-20">
+                                <Button onClick={() => fetchNextPage()} disabled={isFetchingNextPage} variant="orgOutline" size="lg2">
+                                    {isFetchingNextPage ? 'Loading...' : 'Load More'}
+                                </Button>
+                            </div>
+                        )}
+                    </section>
+                </div>
+            </section>
+            <Footer />
+        </>
+    );
+}
+
+Comics.layout = (page: React.ReactNode) => <AppLayout children={page} />;
+
+type SaveForLaterButtonProps = {
+    resourceId: string;
+    thirdAlias: string;
+};
+
+export function BookCard({ id, title, img, alias, type, tags, className, userId, bookmarkedSet }: BookCardProps) {
+    const { saveBookmark, makeBookmarkKey } = useBookmarks(userId);
+
+    const { likedSet, getLikeCount, saveLike, makeLikeKey } = useLikes(userId);
+
+    const likeKey = makeLikeKey(type, alias);
+    const isLiked = likedSet.has(likeKey);
+
+    const { data: likes = 0 } = getLikeCount(id);
+
+    const bookmarkKey = makeBookmarkKey(type, alias);
+
+    const isBookmarked = bookmarkedSet.has(bookmarkKey);
+
+    const handleBookmarkClick = ({ resourceId, thirdAlias }: SaveForLaterButtonProps) => {
+        if (!userId) {
+            toast.error('Please login to save resources');
+            return;
+        }
+
+        saveBookmark.mutate({
+            user_id: String(userId),
+            resource_id: resourceId,
+            second_alias: type,
+            third_alias: thirdAlias,
+        });
+    };
+
+    // ✅ Like/unlike logic fixed
+    const handleLike = () => {
+        if (!userId) {
+            toast.error('Please login to like');
+            return;
+        }
+
+        if (isLiked) return;
+
+        saveLike.mutate({
+            user_id: String(userId),
+            resource_id: id,
+            second_alias: type,
+            third_alias: alias,
+        });
+    };
+
+    return (
+        <>
+            <Card className={cn('group gap-2 overflow-hidden border-border bg-card py-0 transition-all duration-300', className)}>
+                {/* Book Cover */}
+                <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-[#F7F8FA]">
+                    <div className="h-full w-full p-2.5">
+                        <Link
+                            href={`/resource/${type}/${alias}`}
+                            className="flex h-full w-full items-center justify-center overflow-hidden rounded-lg"
+                        >
+                            <img
+                                src={img || '/placeholder.svg'}
+                                alt={title}
+                                referrerPolicy="no-referrer"
+                                className="h-full w-full rounded-lg object-fill transition-transform duration-500 group-hover:scale-105"
+                            />
+                        </Link>
+                        <Link
+                            href={`/resource/${type}/${alias}`}
+                            className="absolute bottom-4 left-1/2 w-[80%] -translate-x-1/2 translate-y-10 rounded-lg bg-[var(--wwf-secondry)] px-6 py-2 text-center text-lg font-semibold text-white opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 hover:bg-[var(--wwf-primary)]"
+                        >
+                            Explore
+                        </Link>
+                        <button
+                            onClick={() => handleBookmarkClick({ resourceId: id, thirdAlias: alias })}
+                            disabled={isBookmarked || saveBookmark.isPending}
+                            className={cn(
+                                'custom-border-slate-200 absolute top-2 right-2 z-1 flex size-8 cursor-pointer items-center justify-center rounded-md bg-white shadow-md transition-all duration-300 hover:bg-[var(--wwf-secondry)] hover:text-white',
+                                isBookmarked && 'bg-[var(--wwf-secondry)] text-white',
+                            )}
+                        >
+                            <Bookmark className={cn('size-4 transition-all', isBookmarked && 'fill-current text-white')} />
+                        </button>
+                    </div>
+                </div>
+
+                {/* Content */}
+                <div className="flex flex-1 flex-col justify-between space-y-4 px-5 py-2">
+                    <div className="flex flex-col items-center gap-4">
+                        {/* Title & Author */}
+                        <Link href={`/resource/${type}/${alias}`} className="flex items-start gap-1 text-center">
+                            <h3 className="line-clamp-2 font-sans text-lg leading-tight font-semibold transition-all hover:text-red-500">{title}</h3>
+                        </Link>
+
+                        {/* Tags */}
+                        {tags && tags.length > 0 && (
+                            <div className="flex flex-wrap gap-2">
+                                {tags
+                                    ?.split(',')
+                                    .map((tag: string) => tag.trim())
+                                    .map((tag: string) => (
+                                        <Badge key={tag} variant="outline" className="rounded-md px-2.5 py-0.5 text-xs font-medium">
+                                            {tag}
+                                        </Badge>
+                                    ))}
+                            </div>
+                        )}
+
+                        {/* ✅ Like button */}
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className={cn(
+                                'cursor-pointer gap-2 text-black transition-colors',
+                                (isLiked || saveLike.isPending) && 'pointer-events-none',
+                            )}
+                            onClick={handleLike}
+                            aria-disabled={isLiked || saveLike.isPending}
+                        >
+                            <Heart
+                                className={cn(
+                                    'h-4 w-4 transition-transform duration-300',
+                                    isLiked ? 'scale-110 fill-red-500 stroke-red-500' : 'stroke-gray-700',
+                                )}
+                            />
+                            <span className="text-sm font-medium">{likes}</span>
+                        </Button>
+                    </div>
+                </div>
+            </Card>
+        </>
+    );
+}
